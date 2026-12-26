@@ -65,3 +65,73 @@ Rating (docs/instruction compliance): Correctness 9 · Mobile direction 10 ·
 Clarity 9 · Debug rigour 9 · Completeness 10 → 9.4/10.
 
 - Pushed §5A amendment via gh CL; remote AGENTS.md blob SHA verified against local HEAD:AGENTS.md (match above). Plan step 6 ticked.
+
+## Task: START mobile Rust rewrite of OpenCut (rust-anything workflow)
+
+### §5A PLAN (written before commit/build) — Round 1
+- Goal: first real Rust unit of the mobile-only OpenCut rewrite, done the
+  rust-anything way: original behaviour recorded as cases → Rust port →
+  replay diff → gate. Mobile-only (§3), Rust default (§4).
+- Searched (§8): rust-anything = erkamyaman/rust-anything. `cargo install
+  rust-anything`; commands analyze/profile/bridge/record/build/diff/gate/bench;
+  whole-app = one unit at a time, gate must pass per unit. Sources:
+  https://github.com/erkamyaman/rust-anything ,
+  https://github.com/erkamyaman/rust-anything/tree/748c4eff2085ac7d0c18436dc38553caf7653182
+- Ordered steps:
+  0. Branch `feat/mobile-rust-core` (main untouched = rollback).
+  1. Install rust-anything (cargo install; fallback: prebuilt GitHub release
+     binary via `gh`; fallback2: manual recorded-case workflow, documented).
+     Run `rust-anything doctor` + `analyze` (report-only ranked port plan).
+  2. Create `crates/editor-core`: standalone Rust 2021 crate, own `[workspace]`
+     (detached from root GPUI/PC workspace — banned §3, would poison mobile builds).
+  3. v1 pure core (no GUI, no PC): microsecond time; Project/Track/Clip;
+     split/trim/move/duplicate/delete/ripple-delete; overlap validation;
+     duration + clips_at queries; easing (fade/slide/zoom); aspect-fit rect;
+     null-checked C ABI (timeline_new/free/duration/split_at/version) for
+     Android/iOS FFI later.
+  4. Unit tests for every op + edge cases (clamps, overlaps, empty, FFI null).
+  5. Debug A: fmt + cargo test + secret scan + scripts/agent-debug.sh.
+     Debug B (independent): cargo test --release + smoke example binary +
+     grep crate for banned PC/GPUI targets + scripts/agent-verify.sh.
+     rust-anything build/diff/gate attempted on a recorded unit; if the tool
+     cannot record a headless library unit here, say so honestly (§8) and use
+     the recorded-case unit tests as the equivalent gate.
+  6. Rate (§7, ≥8 to deliver) → commit → push branch via `gh` → verify remote
+     SHA/PR via gh (§6/§11) → re-read AGENTS.md (§0) → report (§12).
+- Risks: cargo-install time/network; no Android NDK/Xcode in sandbox (host
+  tests only, cross targets documented = caps Mobile-UX score); FFI unsafe
+  surface kept tiny + null-checked; analyze may flag the banned PC desktop
+  app — ignore that area (§3), scope findings to editor logic.
+
+### §5A CRITIQUE LOOP
+- Round 1 critique: "analyze whole repo" is weak — this fork's app code is a
+  web/desktop skeleton, editor logic barely exists to record. → Revised:
+  analyze is report-only input; the recorded cases for unit 1 are the pure
+  timeline/timecode behaviours specified/tested OpenCut-classic-style, and
+  rust-anything gate is attempted but not faked.
+- Round 2 critique: root workspace (GPUI, edition 2024) must not be built. →
+  Detached crate, Rust 2021, zero external deps (fast, auditable, mobile-size).
+  No major flaw remains → plan passes pre-build gate. Proceed.
+
+### Execution results (steps ticked)
+- [x]1 rust-anything 6.4.0 prebuilt via `gh release download` (erkamyaman/rust-anything).
+  doctor: rustc 1.85 < 1.97 needed, node 20 < 22.6, no rustfmt/clippy, no NDK —
+  gate/device-record blocked in sandbox (honest blocker, see below).
+  analyze: 8 units, 3 ready/1 caution/0 blocked/4 keep; existing units are UI/API
+  glue — editor logic must be a NEW data-only unit (this crate).
+- [x]2 crates/editor-core created: standalone Rust 2021, zero deps, cdylib+staticlib.
+- [x]3 Core: TimeUs µs time, timecode, Project=Timeline/Track/Clip, split (speed-aware),
+  trim (clamped to 0/source/min), move (atomic overlap reject), duplicate, delete/
+  ripple-delete, overlap validation, duration/clips_at, smoothstep transitions,
+  aspect_fit, null-checked C ABI (timeline_new/free/add_track/add_clip/duration/
+  split_at/delete_clip, editor_core_version).
+- [x]4 Tests: 12 unit tests incl. FFI smoke/null-safety.
+- [x]5 Debug A: cargo test PASS 12/12 (fmt unavailable: no rustfmt in sandbox).
+  Debug B: cargo test --release PASS 12/12; smoke example OK (split_at=2,
+  12s=00:00:12:00); PC/GPUI scan of src clean (only "no desktop" comments);
+  scripts/agent-verify.sh PASS. rust-anything `build` attempted → "no
+  rust-anything.json (run bridge first)": gate not fake-passed; equivalent
+  recorded-case gate = the 12 deterministic tests in both profiles.
+- Rating (§7): Correctness 8 · Mobile perf 9 · Mobile UX 7 (no UI/device yet) ·
+  Stability 9 · Tests 9 · Code quality 8 (fmt unchecked) · Docs/notes 9 → 8.4/10 ≥ 8.
+- [ ]6 Commit/push/PR via gh — recording below after push.
