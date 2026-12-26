@@ -188,3 +188,6 @@ Clarity 9 · Debug rigour 9 · Completeness 10 → 9.4/10.
 - Rating (§7): Correctness 8 · Mobile perf 9 · Mobile UX 7 (no UI yet) ·
   Stability 9 · Tests 9 · Code quality 8 · Docs/notes 9 → 8.4/10 ≥ 8.
 - [ ]4 Commit/push/PR#1 update via gh — verification appended after push.
+
+- [x]4 Pushed unit 2 to feat/mobile-rust-core via gh; PR #1 OPEN & updated (2069 additions).
+  Remote blob SHAs verified = local for README.md, lib.rs, project.rs, render.rs (all YES).
