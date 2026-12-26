@@ -33,3 +33,8 @@
 - Debug B (`scripts/agent-verify.sh`): PASS on iteration 2 — iteration 1 flagged a wrapped "banned" line (false positive); fixed the line in AGENTS.md and re-ran both debugs to PASS (loop rule §5).
 - CL check: `gh auth status` PASS (account `sanhlaaung006-prog`); push + remote verify recorded below.
 - Rating (instruction compliance /10): Correctness 9, Mobile direction 10, Clarity 9, Safety/read-only fencing 9, Completeness vs user list 9 → overall 9.2/10. No code build in this task (docs only), so mobile build itself is rated on the next coding task.
+- Pushed with `gh` CL auth: commit `29eb4276` on `main`.
+  Remote verified via `gh api repos/sanhlaaung006-prog/OpenCut/contents/AGENTS.md`:
+  blob SHA matches local (`git rev-parse HEAD:AGENTS.md`).
+- AGENTS.md copied to workspace root `/home/user/AGENTS.md` and set read-only
+  (444) so this agent reads it every task; canonical copy is in the fork.
