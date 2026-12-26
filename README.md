@@ -5,74 +5,90 @@
     </td>
     <td align="right">
       <h1>OpenCut</h1>
-      <h3 style="margin-top: -10px;">A free and open source video editor for web, desktop, and mobile.</h3>
+      <h3 style="margin-top: -10px;">A free and open source video editor, rewritten in Rust for mobile.</h3>
     </td>
   </tr>
 </table>
 
-[![Discord](https://img.shields.io/discord/1386309140057690133?label=Discord&logo=discord&logoColor=fff&color=5865F2&style=flat)](https://discord.gg/zmR9N35cjK)
-[![X](https://img.shields.io/badge/follow-%40opencutapp-000?logo=x&logoColor=fff&style=flat)](https://x.com/opencutapp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat)](LICENSE)
+[![Rust](https://img.shields.io/badge/editor--core-Rust-orange?style=flat)](crates/editor-core)
+[![Mobile](https://img.shields.io/badge/target-Android%20%2F%20iOS-blue?style=flat)](#development)
+[![Status](https://img.shields.io/badge/status-Rust%20rewrite%20in%20progress-yellow?style=flat)](#status)
 
 ## Status
 
-**OpenCut is being rewritten from the ground up.** What's coming:
+**This fork is rewriting OpenCut from the ground up in Rust — mobile only.**
+The original OpenCut project lives at [OpenCut-app/OpenCut](https://github.com/OpenCut-app/OpenCut);
+up here, the editor core is being rebuilt piece by piece, proven against
+recorded behaviour with [rust-anything](https://github.com/erkamyaman/rust-anything).
 
-- An Editor API
-- First-class third party plugins (made possible by a plugin-first architecture)
-- Desktop, mobile, and browser from one codebase (Rust core)
-- MCP server (for AI agents)
-- Headless mode (automation, batch rendering)
-- A scripting tab directly in the editor
+Done so far, in [`crates/editor-core`](crates/editor-core):
 
-You can still find the previous version at [opencut-app/opencut-classic](https://github.com/opencut-app/opencut-classic), which is the one to reach for today. [opencut.app](https://opencut.app) still runs the classic version. The rewrite will live at [new.opencut.app](https://new.opencut.app) until it's ready to take over.
+- **Timeline engine** — microsecond-precision tracks & clips, speed-aware
+  split, clamped trim, move, duplicate, ripple-delete, overlap-safe editing
+- **Project format** — media bin, JSON save/load, keyframed opacity /
+  scale / position animation
+- **Headless render** — software RGBA frame renderer and export planning
+  (frames & size estimates), ready to be GPU-backed on device
+- **Captions & audio helpers** — caption line timing, waveform peaks
+- **Mobile FFI** — a small, null-checked C ABI (`cdylib`/`staticlib`) so
+  Android and iOS can drive the same Rust core
+
+What's coming:
+
+- Touch-first mobile UI in Rust (timeline, preview, inspector)
+- On-device media decode (video/image/audio) behind platform traits
+- Real text rendering, GPU compositing and mobile FFmpeg export
+- Plugins, headless/batch rendering, and an Editor API
 
 ## Development
 
-Install [proto](https://moonrepo.dev/proto) if you haven't already:
-
-**Linux, macOS, WSL:**
-
-```sh
-bash <(curl -fsSL https://moonrepo.dev/install/proto.sh)
-```
-
-**Windows (PowerShell):**
-
-```powershell
-irm https://moonrepo.dev/install/proto.ps1 | iex
-```
-
-If shims fail to run, allow local scripts for your user:
-
-```powershell
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-```
-
-From the repo root:
+The editor core is a standalone, zero-dependency Rust crate — the repo-root
+workspace is legacy upstream code and is not part of the mobile build.
 
 ```sh
-proto use    # installs the tools pinned in .prototools
+cd crates/editor-core
+cargo test                                   # unit tests
+cargo run --release --example smoke          # end-to-end smoke run
 ```
 
+Mobile targets (with `rustup` + the Android NDK / Xcode toolchains installed):
+
 ```sh
-moon run web:dev       # localhost:5173
-moon run api:dev       # localhost:8787
-moon run desktop:dev   # see apps/desktop/README.md
+rustup target add aarch64-linux-android aarch64-apple-ios
+cargo build --release --target aarch64-linux-android --manifest-path crates/editor-core/Cargo.toml
+cargo build --release --target aarch64-apple-ios       --manifest-path crates/editor-core/Cargo.toml
 ```
+
+Migration workflow, per unit (see `AGENT_NOTES.md` for the running record):
+
+```sh
+rust-anything analyze .        # ranked port plan: what to move, in what order
+rust-anything bridge . <unit>  # Rust crate + bindings for one unit
+rust-anything record <crate>   # record the original's behaviour as cases
+# ... write the Rust port ...
+rust-anything build <crate>    # build it
+rust-anything diff <crate>     # replay: every recorded case must match
+rust-anything gate <crate>     # diff + fmt/clippy/tests/unsafe & stub checks
+```
+
+> `gate` needs a current Rust toolchain (rustfmt/clippy) and, for on-device
+> recording, the Android SDK/NDK. Until those are present, the crate's
+> deterministic test suite is the recorded-case gate.
+
+## Agent instructions
+
+This repository is agent-driven. Read [`AGENTS.md`](AGENTS.md) first — it is
+**read-only** and mandatory: mobile-only rules, the senior-professor planning
+loop before any commit or build, double debug runs, build ratings, and
+GitHub-CLI verification. Running notes live in [`AGENT_NOTES.md`](AGENT_NOTES.md).
 
 ## Contributing
 
-We're not set up to take outside contributions yet while the architecture is being designed. If you want to follow along, ask questions, or just hang out, [join the Discord](https://discord.gg/zmR9N35cjK) or [open an issue](https://github.com/opencut-app/opencut/issues).
-
-## Sponsors
-
-OpenCut is supported by companies that believe in open source creator tools.
-
-- [**fal.ai**](https://fal.ai?utm_source=github-opencut&utm_campaign=oss): Generative image, video, and audio models all in one place.
-
-Want your logo here? Reach out at [sponsor@opencut.app](mailto:sponsor@opencut.app).
+Open an issue or a pull request on this fork. Follow `AGENTS.md`: plan in
+multi-step (critique the plan, then build), run both debug passes, rate the
+build, and verify on GitHub with the `gh` CLI.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) — based on the original [OpenCut](https://github.com/OpenCut-app/OpenCut) project (MIT).

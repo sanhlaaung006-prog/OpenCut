@@ -138,3 +138,53 @@ Clarity 9 · Debug rigour 9 · Completeness 10 → 9.4/10.
 
 - [x]6 Pushed branch `feat/mobile-rust-core` via gh; PR #1 OPEN: https://github.com/sanhlaaung006-prog/OpenCut/pull/1
   Remote lib.rs blob SHA verified = local HEAD (match YES). Main untouched (rollback = close PR).
+
+## Task: README rewrite (similar to upstream, but ours) + continue whole-app Rust rewrite
+
+### §5A PLAN (before commit/build) — Round 1
+- Goal: (a) root README rewritten in upstream OpenCut's shape (hero, badges,
+  Status, Development, License) but OUR project: mobile-only Rust rewrite,
+  no PC/desktop dev instructions (§3 strips upstream's desktop/proto items).
+  (b) Continue whole-app Rust rewrite — engine unit 2 on the same branch/PR #1.
+- Ordered steps:
+  0. Stay on `feat/mobile-rust-core` (PR #1) — rollback = close PR.
+  1. Rewrite `/README.md` (ours), align `crates/editor-core/README.md` status.
+  2. `src/json.rs`: zero-dep JSON parser+writer (escapes, unicode, errors).
+  3. `src/project.rs`: MediaItem/MediaKind, Project {name,w,h,media,timeline},
+     to_json/from_json round-trip (track/clip ids remapped, media preserved),
+     captions generator, waveform peaks.
+  4. Keyframes on Clip/ClipSpec + interpolation sampling (render module).
+  5. `src/render.rs`: software RGBA renderer (video=media colour, text=bar
+     placeholder until platform text unit), blend, ExportPlan (frames/bytes).
+  6. Wire modules in lib.rs (sequential edits only — learned previous turn).
+  7. Tests per module. Debug A: cargo test + agent-debug.sh.
+     Debug B: cargo test --release + smoke + agent-verify.sh + README PC-scan.
+  8. Rate (§7 ≥8) → commit/push via gh → verify PR#1/SHA → re-read AGENTS → report.
+- Verify criteria: round-trip equality, renderer pixel assertions, all prior
+  12 tests still pass, no desktop/PC instructions in new README (§3).
+
+### §5A CRITIQUE LOOP
+- R1: "Whole app" cannot honestly include mobile UI/native decode here (no
+  NDK/Xcode in sandbox, rust-anything gate blocked). → Scope = engine unit 2;
+  report remaining units (UI, platform decode/text) as next, never claim done.
+  serde rejected: hand JSON keeps zero deps (size/offline), tested round-trip.
+- R2: Adding `keyframes` to Clip could break unit-1 APIs. → Default empty via
+  ClipSpec::new + conversion; duplicate preserves them; old tests unchanged.
+- R3: Software text rendering needs a font engine (none). → Placeholder bars,
+  documented in code+README; real text is a later platform unit.
+- No major flaw remains → pre-build gate passes. Proceed.
+
+### Execution results — unit 2 + READMEs
+- [x]1 Root README rewritten in upstream shape, ours: mobile-Rust status,
+  editor-core development, mobile targets, rust-anything workflow, MIT+credit.
+  Crate README status/intro aligned (unit 2 modules).
+- [x]2 json.rs (parser/writer, unicode+escapes), project.rs (media bin,
+  JSON round-trip, captions, waveform), keyframes on Clip/ClipSpec,
+  render.rs (keyframe sampling, RGBA software renderer, export plan).
+- Loop fix: blend_rect tuple-index compile error → array conversion, re-tested.
+- [x]3 Debug A: cargo test PASS 23/23 (+agent-debug PASS; rustfmt absent).
+  Debug B: cargo test --release PASS 23/23; smoke OK; agent-verify PASS;
+  PC/GPUI scan clean in src + root README.
+- Rating (§7): Correctness 8 · Mobile perf 9 · Mobile UX 7 (no UI yet) ·
+  Stability 9 · Tests 9 · Code quality 8 · Docs/notes 9 → 8.4/10 ≥ 8.
+- [ ]4 Commit/push/PR#1 update via gh — verification appended after push.

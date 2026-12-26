@@ -9,6 +9,13 @@
 use std::ffi::{c_char, CStr};
 use std::fmt;
 
+pub mod json;
+pub mod project;
+pub mod render;
+
+pub use project::{make_captions, waveform_peaks, Caption, MediaItem, MediaKind, Project};
+pub use render::{export_plan, media_color, render_frame, sample_clip, ExportPlan, SampledClip};
+
 // ---------------------------------------------------------------- time
 
 pub type TimeUs = i64;
@@ -46,6 +53,18 @@ pub struct Track {
     pub hidden: bool,
 }
 
+/// One animation keyframe (absolute timeline time). Missing fields fall
+/// back to the clip's static values when sampled (see `render::sample_clip`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Keyframe {
+    pub time_us: TimeUs,
+    pub opacity_milli: u32,
+    /// 1000 = 1.0x.
+    pub scale_milli: u32,
+    pub offset_x_milli: i32,
+    pub offset_y_milli: i32,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Clip {
     pub id: u64,
@@ -63,6 +82,7 @@ pub struct Clip {
     /// 0..=1000.
     pub opacity_milli: u32,
     pub text: Option<String>,
+    pub keyframes: Vec<Keyframe>,
 }
 
 impl Clip {
@@ -89,6 +109,7 @@ pub struct ClipSpec {
     pub volume_milli: u32,
     pub opacity_milli: u32,
     pub text: Option<String>,
+    pub keyframes: Vec<Keyframe>,
 }
 
 impl ClipSpec {
@@ -104,6 +125,7 @@ impl ClipSpec {
             volume_milli: 1000,
             opacity_milli: 1000,
             text: None,
+            keyframes: Vec::new(),
         }
     }
 }
@@ -235,6 +257,7 @@ impl Timeline {
             volume_milli: spec.volume_milli,
             opacity_milli: spec.opacity_milli,
             text: spec.text,
+            keyframes: spec.keyframes,
         });
         Ok(id)
     }
@@ -369,6 +392,7 @@ impl Timeline {
             volume_milli: src.volume_milli,
             opacity_milli: src.opacity_milli,
             text: src.text.clone(),
+            keyframes: src.keyframes.clone(),
         };
         // add_clip validates overlap against the (possibly occupied) target slot.
         self.add_clip(spec)

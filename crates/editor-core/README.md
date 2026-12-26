@@ -1,10 +1,12 @@
 # editor-core — CutForge mobile core (unit 1)
 
-Pure-Rust timeline core for the mobile-only OpenCut rewrite. No GUI, no
+Pure-Rust editor core for the mobile-only OpenCut rewrite. No GUI, no
 desktop/PC code, no external dependencies — integer microsecond time,
 pro-editor operations (split / trim / move / duplicate / delete /
-ripple-delete), overlap-safe tracks, easing/transition math, aspect-fit,
-and a small null-checked C ABI (`cdylib`/`staticlib`) for Android/iOS.
+ripple-delete), overlap-safe tracks, JSON project save/load, keyframes,
+captions/waveform helpers, a headless software renderer with export
+planning, easing/transition math, aspect-fit, and a small null-checked
+C ABI (`cdylib`/`staticlib`) for Android/iOS.
 
 ## Why standalone?
 
@@ -46,6 +48,11 @@ cargo build --release --target aarch64-apple-ios       # .a via staticlib
 
 ## Status / roadmap
 
-Unit 1 (this): timeline model + ops + FFI surface. Next: project JSON
-(serde), media decode behind platform traits (no desktop decode paths),
-waveform peaks, render-graph/easing expansion, then touch UI on mobile.
+Unit 1: timeline model + ops + FFI surface.
+Unit 2 (current): project JSON save/load (zero-dep parser), media bin,
+keyframed transform/opacity, captions timing, waveform peaks, headless
+RGBA software renderer + export planning (`src/project.rs`, `src/render.rs`,
+`src/json.rs`).
+
+Next: touch UI on mobile, media decode behind platform traits, real text
+rendering and GPU compositing, mobile FFmpeg export.
