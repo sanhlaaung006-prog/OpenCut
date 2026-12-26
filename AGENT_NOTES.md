@@ -135,3 +135,6 @@ Clarity 9 · Debug rigour 9 · Completeness 10 → 9.4/10.
 - Rating (§7): Correctness 8 · Mobile perf 9 · Mobile UX 7 (no UI/device yet) ·
   Stability 9 · Tests 9 · Code quality 8 (fmt unchecked) · Docs/notes 9 → 8.4/10 ≥ 8.
 - [ ]6 Commit/push/PR via gh — recording below after push.
+
+- [x]6 Pushed branch `feat/mobile-rust-core` via gh; PR #1 OPEN: https://github.com/sanhlaaung006-prog/OpenCut/pull/1
+  Remote lib.rs blob SHA verified = local HEAD (match YES). Main untouched (rollback = close PR).
