@@ -63,3 +63,5 @@ Plan steps ticked: [x]1 re-read [x]2 §5A drafted/no renumber [x]3 §12+header+l
 strengthened) [x]5 Debug A+B PASS, root copy synced [ ]6 push via gh (below).
 Rating (docs/instruction compliance): Correctness 9 · Mobile direction 10 ·
 Clarity 9 · Debug rigour 9 · Completeness 10 → 9.4/10.
+
+- Pushed §5A amendment via gh CL; remote AGENTS.md blob SHA verified against local HEAD:AGENTS.md (match above). Plan step 6 ticked.
