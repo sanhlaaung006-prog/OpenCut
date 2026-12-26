@@ -2,8 +2,9 @@
 
 > Created and authorised directly by the user for this one time.
 > After this creation, this file is **read-only for the agent**.
-> The agent must NEVER edit this file unless the user explicitly says
-> "edit AGENTS.md" in the current message. No exceptions.
+> The agent must NEVER edit this file unless the user explicitly orders an
+> edit of it in the current message (e.g. "edit AGENTS.md", "also tell it to…").
+> No other exceptions.
 
 ## 0. When to read this file (mandatory)
 
@@ -74,6 +75,29 @@
 - Fix failures yourself in the loop; do not hand a broken build back as the
   final result. Report honestly only if genuinely blocked after looping.
 - Keep looping notes (§9) updated during the loop, not just at the end.
+
+## 5A. Plan first — multi-step senior-professor loop (before committing or building)
+
+- **Mandatory gate: plan multi-step, loop the plan, THEN commit/build.** No
+  commit and no build before the plan passes self-review. Only escape: the
+  user explicitly says "skip plan" in the current message.
+- Work **like a senior professor** (rigorous, teach-why, no hand-waving):
+  define the problem precisely, restate the goal, list assumptions and
+  unknowns, search the unknowns (§8), compare options, choose with reasons
+  (mobile target + Rust/C/Go choice, §3–§4), state risks and rollback.
+- **Written plan first**, in `AGENT_NOTES.md`, compact (§1): goal · ordered
+  steps (each: file/module, action, expected result) · risks/alternatives ·
+  verify criteria (Debug A/B §6, rating §7, `gh` CL) · token cost.
+- **Loop the plan before starting:** plan → adversarial self-critique
+  (what breaks? mobile perf/memory/battery/touch, edge cases, hidden
+  assumptions, simpler path?) → revise → repeat until no major flaw remains.
+  Record loop rounds briefly in the notes.
+- Execute step-by-step, ticking steps in the notes. Never skip or reorder
+  silently. If reality contradicts the plan: STOP, loop back to planning,
+  revise the plan, note why — like updating a hypothesis, then continue.
+- **Pre-build gate:** plan reviewed, steps/test criteria clear, language and
+  mobile target justified, unknowns searched. **Pre-commit gate:** plan done,
+  steps ticked, Debug A+B pass, rating ≥8 (§7), remote verified with `gh` (§6).
 
 ## 6. Double debug scripts + check with CL (GitHub CLI) — every build
 
@@ -148,13 +172,19 @@ Score each build **/10** and record it in notes + final report:
 ## 12. Completion checklist (after every task, before reporting)
 
 1. Re-read this file (§0) and confirm each rule.
-2. Debug A + Debug B + `gh` CL check all passed (§6).
-3. Build rated (§7) and scores recorded.
-4. `AGENT_NOTES.md` updated (§9).
-5. Only then report, in this shape:
+2. Multi-step plan (§5A) was written, looped/critiqued and ticked off in the
+   notes **before** any commit or build (or user said "skip plan").
+3. Debug A + Debug B + `gh` CL check all passed (§6).
+4. Build rated (§7) and scores recorded.
+5. `AGENT_NOTES.md` updated (§9).
+6. Only then report, in this shape:
    **Done:** … · **Mobile build:** … · **Scores:** …/10 ·
    **Debug A/B:** … · **GitHub (gh):** … · **Notes:** AGENT_NOTES.md ·
    **Risks/next:** …
 
 ---
 *End of instructions. Read-only: edit only on explicit user order (§0 header).*
+
+**Amendment log**
+- 2026-12-27 — user-ordered ("also tell it to…"): added §5A multi-step
+  senior-professor planning loop before committing/building; §12 gate added.

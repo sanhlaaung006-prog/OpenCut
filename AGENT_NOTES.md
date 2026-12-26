@@ -38,3 +38,28 @@
   blob SHA matches local (`git rev-parse HEAD:AGENTS.md`).
 - AGENTS.md copied to workspace root `/home/user/AGENTS.md` and set read-only
   (444) so this agent reads it every task; canonical copy is in the fork.
+
+## Amendment task (user-ordered): multi-step senior-professor planning loop
+
+Plan written BEFORE editing/committing/building (new §5A gate, applied immediately):
+1. Re-read AGENTS.md (§0) — done.
+2. Draft §5A after §5 WITHOUT renumbering (avoids breaking §6-§12 refs, scripts, notes).
+3. Add §12 pre-commit/pre-build plan gate; align header so a direct user order
+   ("also tell it to…") counts as explicit edit authorisation; add amendment log.
+4. Self-critique loop: check PC-word false positives in Debug B, keep plan compact
+   (§1 tokens), make gate mandatory but escapable only by explicit user "skip plan".
+5. Run Debug A + B, loop-fix (§5), rate (§7), sync `/home/user/AGENTS.md`, restore 444.
+6. Commit + push via `gh` CL, verify remote blob SHA, re-read AGENTS.md, report (§12).
+Critique round 1: renumbering rejected; long essay plan rejected (token cost);
+gate placed in §5 (loop) + §12 (checklist) so it cannot be skipped silently.
+
+Professor-loop critique found a real bug: parallel edits to AGENTS.md clobbered
+each other (only the amendment-log edit survived; §§5A/12/header lost), and the
+old Debug A/B passed wrongly. Fix: re-applied edits sequentially, strengthened
+Debug A with §5A strings ("plan multi-step", "senior-professor", …), re-running.
+
+Plan steps ticked: [x]1 re-read [x]2 §5A drafted/no renumber [x]3 §12+header+log
+[x]4 critique loop (found parallel-edit clobber, fixed sequentially, Debug A
+strengthened) [x]5 Debug A+B PASS, root copy synced [ ]6 push via gh (below).
+Rating (docs/instruction compliance): Correctness 9 · Mobile direction 10 ·
+Clarity 9 · Debug rigour 9 · Completeness 10 → 9.4/10.

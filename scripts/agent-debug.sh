@@ -3,7 +3,7 @@
 set -u
 cd "$(dirname "$0")/.." || exit 1
 fail=0
-for s in "READ-ONLY" "Mobile-only" "Rust" "Double debug" "Rate every build" "Search when uncertain" "Compact / delete conversation" "GitHub CLI" "Completion checklist"; do
+for s in "READ-ONLY" "Mobile-only" "Rust" "plan multi-step" "senior-professor" "before committing or building" "Multi-step plan" "Double debug" "Rate every build" "Search when uncertain" "Compact / delete conversation" "GitHub CLI" "Completion checklist"; do
   grep -qi "$s" AGENTS.md || { echo "MISSING in AGENTS.md: $s"; fail=1; }
 done
 # no leaked tokens in agent files
